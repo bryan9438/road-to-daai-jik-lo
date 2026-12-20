@@ -614,7 +614,7 @@ export function App() {
         <button
           type="button"
           onClick={() => stateQuery.refetch()}
-          className="h-14 rounded-2xl bg-[var(--accent)] px-8 text-lg font-extrabold text-[var(--on-accent)]"
+          className="h-12 rounded-2xl bg-[var(--accent)] px-8 text-lg font-extrabold text-[var(--on-accent)]"
         >
           再試一次
         </button>
@@ -644,7 +644,7 @@ export function App() {
     <div className="min-h-screen text-[var(--text)]">
       <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] px-3 pt-safe backdrop-blur-md">
         <div className="mx-auto w-full max-w-2xl">
-        <p className="pt-2 text-center text-[13px] leading-tight font-extrabold">
+        <p className="pt-1.5 text-center text-[12px] leading-tight font-extrabold">
           今日 {dateLabel(schedule.today)} {weekdayLabel(schedule.today)}
           {todayDay ? (
             <span className="text-[var(--accent)]"> · 做 {todayDay.name}</span>
@@ -662,7 +662,7 @@ export function App() {
             聖誕週：26/12 gym 唔開，Lower B 改 27/12
           </p>
         )}
-        <nav aria-label="訓練、飲食定歷史記錄" className="grid grid-cols-3 gap-2 pt-2 pb-2">
+        <nav aria-label="訓練、飲食定歷史記錄" className="grid grid-cols-3 gap-2 pt-1.5 pb-1.5">
           {(
             [
               { key: "training", label: "訓練" },
@@ -676,7 +676,7 @@ export function App() {
               aria-pressed={view === tab.key}
               aria-label={tab.key === "training" ? "睇訓練清單" : tab.key === "nutrition" ? "睇飲食記錄" : "睇歷史記錄"}
               onClick={() => setView(tab.key)}
-              className={`h-10 rounded-xl border-2 text-base font-black transition-transform active:scale-95 ${
+              className={`h-9 rounded-xl border-2 text-sm font-black transition-transform active:scale-95 ${
                 view === tab.key
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_0_18px_rgba(184,245,61,0.35)]"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
@@ -705,13 +705,13 @@ export function App() {
                   setConfirmReset(false);
                   setConfirmFinish(false);
                 }}
-                className={`rounded-xl border-2 px-1 py-1.5 transition-transform active:scale-95 ${
+                className={`rounded-xl border-2 px-1 py-1 transition-transform active:scale-95 ${
                   selected
                     ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_0_18px_rgba(184,245,61,0.35)]"
                     : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
                 }`}
               >
-                <span className="block text-[13px] leading-tight font-black tracking-wide whitespace-nowrap uppercase">
+                <span className="block text-[12px] leading-tight font-black tracking-wide whitespace-nowrap uppercase">
                   {d.name}
                 </span>
                 <span
@@ -739,7 +739,7 @@ export function App() {
           })}
         </nav>
 
-        <div className="flex items-center justify-between gap-3 pt-2 pb-1">
+        <div className="flex items-center justify-between gap-2 pt-2 pb-1">
           <div className="min-w-0">
             <p className="truncate text-xl leading-tight font-black tracking-tight uppercase">
               {day.name}
@@ -757,8 +757,8 @@ export function App() {
               已完成 {done} / {total} 組
             </p>
           </div>
-          <div className="relative h-11 w-11 shrink-0" aria-hidden="true">
-            <svg viewBox="0 0 64 64" className="h-11 w-11 -rotate-90">
+          <div className="relative h-10 w-10 shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 64 64" className="h-10 w-10 -rotate-90">
               <circle
                 cx="32"
                 cy="32"
@@ -788,7 +788,7 @@ export function App() {
           </div>
         </div>
         <div
-          className="mb-2 h-2 overflow-hidden rounded-full bg-[var(--surface-alt)]"
+          className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]"
           role="progressbar"
           aria-label={`${day.name} 進度`}
           aria-valuenow={done}
@@ -806,12 +806,12 @@ export function App() {
       </header>
 
       <main
-        className={`mx-auto w-full max-w-2xl px-3 pt-2 ${restTimer ? "pb-60" : "pb-16"}`}
+        className={`mx-auto w-full max-w-2xl px-3 pt-2 ${restTimer ? "pb-52" : "pb-10"}`}
       >
         {notice && (
           <p
             role="status"
-            className="mb-3 rounded-2xl border-2 border-[var(--danger)] px-4 py-3 font-bold text-[var(--danger)]"
+            className="mb-2 rounded-2xl border-2 border-[var(--danger)] px-4 py-3 font-bold text-[var(--danger)]"
           >
             {notice}
           </p>
@@ -824,18 +824,18 @@ export function App() {
         ) : (
           <>
         {finished ? (
-          <div className="completion-pop mb-3 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-5 text-center text-[var(--on-accent)] shadow-[0_10px_36px_rgba(184,245,61,0.35)]">
+          <div className="completion-pop mb-2 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3.5 text-center text-[var(--on-accent)] shadow-[0_10px_36px_rgba(184,245,61,0.35)]">
             <p className="text-3xl font-black tracking-tight">呢課完成咗，好嘢 Bryan！</p>
-            <p className="mt-1.5 text-lg font-bold">
+            <p className="mt-1 text-base font-bold">
               {fullDateLabel(day.date)} {day.name} 已存入歷史記錄，下次做 {day.name}{" "}
               會係全新清單，重量跟返今次。
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 aria-label="睇歷史記錄"
                 onClick={() => setView("history")}
-                className="h-14 rounded-2xl bg-black/20 text-lg font-black transition-transform active:scale-95"
+                className="h-12 rounded-xl bg-black/20 text-base font-black transition-transform active:scale-95"
               >
                 睇歷史記錄
               </button>
@@ -844,7 +844,7 @@ export function App() {
                 aria-label={`重新打開 ${day.name} 修改`}
                 disabled={reopenWorkout.isPending}
                 onClick={() => reopenWorkout.mutate({ date: day.date, dayKey: day.key })}
-                className="h-14 rounded-2xl bg-black/20 text-lg font-black transition-transform active:scale-95 disabled:opacity-60"
+                className="h-12 rounded-xl bg-black/20 text-base font-black transition-transform active:scale-95 disabled:opacity-60"
               >
                 重新打開修改
               </button>
@@ -852,16 +852,16 @@ export function App() {
           </div>
         ) : (
           allDone && (
-            <div className="completion-pop mb-3 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-5 text-center text-[var(--on-accent)] shadow-[0_10px_36px_rgba(184,245,61,0.35)]">
+            <div className="completion-pop mb-2 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-3.5 text-center text-[var(--on-accent)] shadow-[0_10px_36px_rgba(184,245,61,0.35)]">
               <p className="text-3xl font-black tracking-tight">全部做晒，好嘢 Bryan！</p>
-              <p className="mt-1.5 text-lg font-bold">
+              <p className="mt-1 text-base font-bold">
                 撳下面「完成訓練」存入歷史，記得飲水，行 10–15 分鐘斜路放鬆下。
               </p>
             </div>
           )
         )}
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           {day.exercises.map((exercise, exerciseIndex) => (
             <ExerciseCard
               key={exercise.key}
@@ -946,20 +946,20 @@ export function App() {
         </div>
 
         {!finished && (
-          <div className="mt-6">
+          <div className="mt-4">
             {confirmFinish ? (
-              <div className="rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] p-4">
-                <p className="text-lg font-extrabold">
+              <div className="rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] p-3">
+                <p className="text-base font-extrabold">
                   仲有 {total - done} 組未剔，確定完成呢課？
                 </p>
-                <p className="mt-1 font-bold text-[var(--dim)]">
+                <p className="mt-0.5 text-sm font-bold text-[var(--dim)]">
                   完成之後會存入 {fullDateLabel(day.date)} 嘅歷史記錄；想改可以重新打開。
                 </p>
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmFinish(false)}
-                    className="h-14 rounded-2xl border-2 border-[var(--border)] text-lg font-extrabold"
+                    className="h-11 rounded-xl border-2 border-[var(--border)] text-base font-extrabold"
                   >
                     繼續做
                   </button>
@@ -967,7 +967,7 @@ export function App() {
                     type="button"
                     disabled={finishWorkout.isPending}
                     onClick={() => finishWorkout.mutate({ date: day.date, dayKey: day.key })}
-                    className="h-14 rounded-2xl bg-[var(--accent)] text-lg font-extrabold text-[var(--on-accent)] disabled:opacity-60"
+                    className="h-11 rounded-xl bg-[var(--accent)] text-base font-extrabold text-[var(--on-accent)] disabled:opacity-60"
                   >
                     確定完成
                   </button>
@@ -989,7 +989,7 @@ export function App() {
                     setConfirmFinish(true);
                   }
                 }}
-                className="h-16 w-full rounded-2xl bg-[var(--accent)] text-xl font-black text-[var(--on-accent)] shadow-[0_10px_30px_rgba(184,245,61,0.3)] transition-transform active:scale-[0.98] disabled:opacity-40 disabled:shadow-none"
+                className="h-13 w-full rounded-xl bg-[var(--accent)] text-lg font-black text-[var(--on-accent)] shadow-[0_10px_30px_rgba(184,245,61,0.3)] transition-transform active:scale-[0.98] disabled:opacity-40 disabled:shadow-none"
               >
                 {finishWorkout.isPending
                   ? "儲存緊…"
@@ -998,7 +998,7 @@ export function App() {
                     : `✓ 完成 ${day.name} 訓練`}
               </button>
             )}
-            <p className="mt-2 text-center text-sm font-bold text-[var(--dim)]">
+            <p className="mt-1.5 text-center text-xs font-bold text-[var(--dim)]">
               {done === 0
                 ? "剔咗組之後就可以完成，成課會按日期存入歷史。"
                 : "完成之後存入歷史，下次做呢課會係全新清單，唔使再刪。"}
@@ -1007,20 +1007,20 @@ export function App() {
         )}
 
         {!finished && (
-        <div className="mt-6">
+        <div className="mt-4">
           {confirmReset ? (
-            <div className="rounded-[var(--radius)] border-2 border-[var(--danger)] bg-[var(--surface)] p-4">
-              <p className="text-lg font-extrabold">
+            <div className="rounded-[var(--radius)] border-2 border-[var(--danger)] bg-[var(--surface)] p-3">
+              <p className="text-base font-extrabold">
                 真係清除 {fullDateLabel(day.date)} {day.name}？
               </p>
-              <p className="mt-1 font-bold text-[var(--dim)]">
+              <p className="mt-0.5 text-sm font-bold text-[var(--dim)]">
                 只會清除呢一日嘅剔號同下數，其他日子嘅歷史記錄唔會受影響；改過嘅重量會保留。
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="h-14 rounded-2xl border-2 border-[var(--border)] text-lg font-extrabold"
+                  className="h-11 rounded-xl border-2 border-[var(--border)] text-base font-extrabold"
                 >
                   取消
                 </button>
@@ -1028,7 +1028,7 @@ export function App() {
                   type="button"
                   disabled={resetDay.isPending}
                   onClick={() => resetDay.mutate({ date: day.date, dayKey: day.key })}
-                  className="h-14 rounded-2xl bg-[var(--danger)] text-lg font-extrabold text-white disabled:opacity-60"
+                  className="h-11 rounded-xl bg-[var(--danger)] text-base font-extrabold text-white disabled:opacity-60"
                 >
                   確定清除
                 </button>
@@ -1038,7 +1038,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="h-14 w-full rounded-2xl border-2 border-[var(--danger)] text-lg font-extrabold text-[var(--danger)]"
+              className="h-11 w-full rounded-xl border-2 border-[var(--danger)] text-base font-extrabold text-[var(--danger)]"
             >
               清除呢一日所有剔號
             </button>
@@ -1103,8 +1103,8 @@ function VideoModal({
   const video = EXERCISE_VIDEOS[viewing.key];
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/95 px-4 pt-safe pb-safe">
-      <div className="mx-auto w-full max-w-2xl py-4">
-        <div className="flex items-start justify-between gap-3">
+      <div className="mx-auto w-full max-w-2xl py-3">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-2xl leading-tight font-black tracking-tight">{viewing.name}</h2>
             <p className="mt-0.5 font-bold text-[var(--dim)]">
@@ -1115,7 +1115,7 @@ function VideoModal({
             type="button"
             aria-label="關閉示範片"
             onClick={onClose}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-alt)] text-2xl font-black"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-alt)] text-xl font-black"
           >
             ✕
           </button>
@@ -1123,7 +1123,7 @@ function VideoModal({
 
         {video ? (
           <>
-            <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-3xl bg-[var(--surface-alt)]">
+            <div className="relative mt-2.5 aspect-video w-full overflow-hidden rounded-2xl bg-[var(--surface-alt)]">
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&mute=1&playsinline=1&rel=0`}
                 title={`${viewing.name} 正確姿勢示範片：${video.title}`}
@@ -1149,12 +1149,12 @@ function VideoModal({
 
             <section
               aria-label={`${viewing.name} 姿勢提示`}
-              className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4"
+              className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3"
             >
-              <h3 className="text-lg font-black text-[var(--accent)]">記住呢幾點</h3>
+              <h3 className="text-base font-black text-[var(--accent)]">記住呢幾點</h3>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {video.cues.map((cue) => (
-                  <li key={cue} className="flex gap-2 text-lg font-bold">
+                  <li key={cue} className="flex gap-2 text-base font-bold">
                     <span aria-hidden="true" className="font-black text-[var(--accent)]">
                       ✓
                     </span>
@@ -1171,7 +1171,7 @@ function VideoModal({
           <img
             src={viewing.image}
             alt={`${viewing.name} ${viewing.cantonese} 示範`}
-            className="mt-4 max-h-[62vh] w-full rounded-3xl object-contain"
+            className="mt-3 max-h-[62vh] w-full rounded-3xl object-contain"
           />
         )}
 
@@ -1179,14 +1179,14 @@ function VideoModal({
           type="button"
           aria-label={`開始 ${viewing.name} 休息計時 ${viewing.restLabel}`}
           onClick={onStartRest}
-          className="mt-4 h-16 w-full rounded-2xl bg-[var(--accent)] text-xl font-black text-[var(--on-accent)]"
+          className="mt-3 h-12 w-full rounded-xl bg-[var(--accent)] text-lg font-black text-[var(--on-accent)]"
         >
           開始休息 {viewing.restLabel}
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="mt-2 h-14 w-full rounded-2xl border-2 border-[var(--border)] text-lg font-extrabold"
+          className="mt-2 h-11 w-full rounded-xl border-2 border-[var(--border)] text-base font-extrabold"
         >
           返去訓練
         </button>
@@ -1255,17 +1255,17 @@ function SuggestionPanel({
   return (
     <section
       aria-label={`${title}：${weightText}。${suggestion.reason}`}
-      className="mt-3 rounded-2xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-3"
+      className="mt-2 rounded-xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-2.5"
     >
-      <p className="text-lg leading-tight font-black">
+      <p className="text-base leading-tight font-black">
         {title}：<span className="text-[var(--accent)]">{weightText}</span>
       </p>
-      <p className="mt-1 font-bold text-[var(--dim)]">{suggestion.reason}</p>
+      <p className="mt-0.5 text-sm font-bold text-[var(--dim)]">{suggestion.reason}</p>
       {suggestion.accepted ? (
         <p className="mt-2 font-black text-[var(--accent)]">{acceptedText}</p>
       ) : editable ? (
         <>
-          <div className="mt-2.5 flex flex-wrap items-end gap-2">
+          <div className="mt-2 flex flex-wrap items-end gap-2">
             {suggestion.groups
               .filter((group) => !group.bodyweight && group.weightKg !== null)
               .map((group) => (
@@ -1289,7 +1289,7 @@ function SuggestionPanel({
                       }))
                     }
                     onFocus={(event) => event.target.select()}
-                    className="mt-1 h-14 w-full rounded-2xl border-2 border-[var(--border)] bg-[var(--bg)] px-3 text-center text-xl font-black text-[var(--text)]"
+                    className="mt-1 h-11 w-full rounded-xl border-2 border-[var(--border)] bg-[var(--bg)] px-2 text-center text-lg font-black text-[var(--text)]"
                   />
                 </div>
               ))}
@@ -1298,7 +1298,7 @@ function SuggestionPanel({
               aria-label={`接受${title} ${weightText}`}
               disabled={saving}
               onClick={accept}
-              className="h-14 flex-1 rounded-2xl bg-[var(--accent)] px-4 text-lg font-black whitespace-nowrap text-[var(--on-accent)] active:scale-[0.98] disabled:opacity-60"
+              className="h-11 flex-1 rounded-xl bg-[var(--accent)] px-3 text-base font-black whitespace-nowrap text-[var(--on-accent)] active:scale-[0.98] disabled:opacity-60"
             >
               {saving ? "儲存緊…" : "接受呢個重量"}
             </button>
@@ -1348,17 +1348,17 @@ function ExerciseCard({
   return (
     <section
       aria-label={`${exercise.name} ${exercise.cantonese}`}
-      className={`rounded-[var(--radius)] border bg-[var(--surface)] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors ${
+      className={`rounded-[var(--radius)] border bg-[var(--surface)] p-3 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors ${
         exerciseDone ? "border-[var(--accent)]" : "border-[var(--border)]"
       }`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2">
         {image ? (
           <button
             type="button"
             aria-label={`睇 ${exercise.name} 正確姿勢示範片`}
             onClick={onShowVideo}
-            className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-2xl border border-[var(--border)] transition-transform active:scale-95"
+            className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl border border-[var(--border)] transition-transform active:scale-95"
           >
             <img
               src={image}
@@ -1368,7 +1368,7 @@ function ExerciseCard({
             />
             <span
               aria-hidden="true"
-              className={`absolute top-1.5 left-1.5 flex h-7 min-w-7 items-center justify-center rounded-lg px-1 text-sm font-black ${
+              className={`absolute top-1 left-1 flex h-6 min-w-6 items-center justify-center rounded-lg px-1 text-sm font-black ${
                 exerciseDone
                   ? "bg-[var(--accent)] text-[var(--on-accent)]"
                   : "bg-black/70 text-[var(--accent)]"
@@ -1378,7 +1378,7 @@ function ExerciseCard({
             </span>
             <span
               aria-hidden="true"
-              className="absolute right-1.5 bottom-1.5 flex h-8 items-center gap-1 rounded-lg bg-[var(--accent)] px-2 text-sm font-black text-[var(--on-accent)] shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+              className="absolute right-1 bottom-1 flex h-6 items-center gap-0.5 rounded-md bg-[var(--accent)] px-1.5 text-xs font-black text-[var(--on-accent)] shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
             >
               ▶ 睇示範
             </span>
@@ -1405,7 +1405,7 @@ function ExerciseCard({
             type="button"
             aria-label={`開始 ${exercise.name} 休息計時，建議休息 ${exercise.restLabel}`}
             onClick={onStartRest}
-            className="mt-2.5 inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--surface-alt)] px-3 text-base font-extrabold transition-transform active:scale-95"
+            className="mt-1.5 inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--surface-alt)] px-2.5 text-sm font-extrabold transition-transform active:scale-95"
           >
             <svg
               aria-hidden="true"
@@ -1422,11 +1422,11 @@ function ExerciseCard({
             休息 {exercise.restLabel}
             <span className="font-black text-[var(--accent)]">開始</span>
           </button>
-          <p className="mt-1.5 text-sm font-bold text-[var(--dim)]">撳左邊張相睇示範片</p>
+          <p className="mt-1 text-xs font-bold text-[var(--dim)]">撳左邊張相睇示範片</p>
         </div>
       </div>
 
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-[var(--dim)]">
+      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-[var(--dim)]">
         <span>起始重量</span>
         {exercise.weightGroups.map((group) => (
           <span key={group.key} className="inline-flex items-center gap-1.5">
@@ -1470,8 +1470,8 @@ function ExerciseCard({
       </div>
 
       {exerciseDone && (
-        <div className="mt-3">
-          <p className="font-extrabold">
+        <div className="mt-2">
+          <p className="text-sm font-extrabold">
             今次感覺點？
             <span className="ml-1.5 text-sm font-bold text-[var(--dim)]">
               撳一下，幫你計下次重量（唔撳都得）
@@ -1493,7 +1493,7 @@ function ExerciseCard({
                 onClick={() =>
                   onEffort(exercise.effort === option.key ? null : option.key)
                 }
-                className={`h-14 rounded-2xl border-2 text-lg font-black transition-transform active:scale-95 ${
+                className={`h-11 rounded-xl border-2 text-base font-black transition-transform active:scale-95 ${
                   exercise.effort === option.key
                     ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                     : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)]"
@@ -1564,7 +1564,7 @@ function SetRow({
 
   return (
     <div
-      className={`-mx-2 flex items-center gap-2 rounded-2xl px-2 py-2.5 transition-colors duration-300 ${
+      className={`-mx-1.5 flex items-center gap-2 rounded-xl px-1.5 py-1.5 transition-colors duration-300 ${
         set.done ? "bg-[var(--accent-soft)]" : ""
       }`}
     >
@@ -1587,7 +1587,7 @@ function SetRow({
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className={`h-9 w-9 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.8,0.64,1)] ${
+          className={`h-8 w-8 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.8,0.64,1)] ${
             set.done ? "scale-100" : "scale-50"
           }`}
           fill="none"
@@ -1602,7 +1602,7 @@ function SetRow({
 
       <div className="min-w-0 flex-1">
         <p
-          className={`truncate text-lg leading-tight font-extrabold ${
+          className={`truncate text-base leading-tight font-extrabold ${
             set.done ? "text-[var(--dim)] line-through decoration-2" : ""
           }`}
         >
@@ -1612,7 +1612,7 @@ function SetRow({
           </span>
         </p>
         {group?.bodyweight ? (
-          <span className="mt-1.5 inline-flex h-10 items-center rounded-xl bg-[var(--surface-alt)] px-2.5 text-base font-extrabold">
+          <span className="mt-1 inline-flex h-9 items-center rounded-lg bg-[var(--surface-alt)] px-2 text-sm font-extrabold">
             自身體重
           </span>
         ) : group ? (
@@ -1621,7 +1621,7 @@ function SetRow({
             aria-label={`改 ${exercise.name} ${setName} 重量，而家 ${setWeightLabel(set.weightKg, group.perHand)}，只改呢一組`}
             onClick={() => onEditWeight(set, group)}
             disabled={locked}
-            className={`mt-1.5 inline-flex h-10 max-w-full items-center gap-1.5 rounded-xl border-2 px-2.5 text-base font-extrabold whitespace-nowrap ${
+            className={`mt-1 inline-flex h-9 max-w-full items-center gap-1.5 rounded-lg border-2 px-2 text-sm font-extrabold whitespace-nowrap ${
               set.hasWeightOverride
                 ? "border-[var(--accent)] bg-[var(--surface-alt)] text-[var(--accent)]"
                 : "border-[var(--border)]"
@@ -1645,7 +1645,7 @@ function SetRow({
           aria-label={`減少 ${exercise.name} ${setName} ${unitLabel}數`}
           onClick={() => stepReps(-1)}
           disabled={locked}
-          className="h-12 w-10 rounded-xl bg-[var(--surface-alt)] text-2xl leading-none font-black transition-transform active:scale-90"
+          className="h-11 w-9 rounded-lg bg-[var(--surface-alt)] text-xl leading-none font-black transition-transform active:scale-90"
         >
           −
         </button>
@@ -1662,14 +1662,14 @@ function SetRow({
           onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
           }}
-          className="h-12 w-11 rounded-xl border-2 border-[var(--border)] bg-[var(--bg)] text-center text-lg font-black text-[var(--text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="h-11 w-10 rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] text-center text-base font-black text-[var(--text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
         <button
           type="button"
           aria-label={`增加 ${exercise.name} ${setName} ${unitLabel}數`}
           onClick={() => stepReps(1)}
           disabled={locked}
-          className="h-12 w-10 rounded-xl bg-[var(--surface-alt)] text-2xl leading-none font-black transition-transform active:scale-90"
+          className="h-11 w-9 rounded-lg bg-[var(--surface-alt)] text-xl leading-none font-black transition-transform active:scale-90"
         >
           +
         </button>
@@ -1692,7 +1692,7 @@ function RestTimerBar({
   onClose: () => void;
 }) {
   const { finished, running } = timer;
-  const buttonClass = `h-14 rounded-2xl text-lg font-black transition-transform active:scale-95 ${
+  const buttonClass = `h-11 rounded-xl text-base font-black transition-transform active:scale-95 ${
     finished
       ? "bg-black/20 text-[var(--on-accent)]"
       : "bg-[var(--surface-alt)] text-[var(--text)]"
@@ -1702,18 +1702,18 @@ function RestTimerBar({
       <div
         role="timer"
         aria-label={`休息計時 ${timer.exerciseName}`}
-        className={`pointer-events-auto mx-auto mb-3 w-full max-w-2xl rounded-3xl border-2 p-4 shadow-[0_18px_44px_rgba(0,0,0,0.6)] ${
+        className={`pointer-events-auto mx-auto mb-2 w-full max-w-2xl rounded-2xl border-2 p-3 shadow-[0_18px_44px_rgba(0,0,0,0.6)] ${
           finished
             ? "completion-pop border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
             : "border-[var(--accent)] bg-[var(--surface)] text-[var(--text)]"
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <p className="shrink-0 text-5xl leading-none font-black tracking-tight tabular-nums">
             {formatCountdown(timer.remainingSeconds)}
           </p>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg leading-tight font-black">
+            <p className="truncate text-base leading-tight font-black">
               {finished ? "休息完，下一組！" : running ? "休息中" : "已暫停"}
             </p>
             <p
@@ -1731,7 +1731,7 @@ function RestTimerBar({
             type="button"
             aria-label="關閉休息計時"
             onClick={onClose}
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black transition-transform active:scale-90 ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-black transition-transform active:scale-90 ${
               finished ? "bg-black/20" : "bg-[var(--surface-alt)]"
             }`}
           >
@@ -1741,7 +1741,7 @@ function RestTimerBar({
 
         <div
           aria-hidden="true"
-          className={`mt-3 h-2.5 overflow-hidden rounded-full ${
+          className={`mt-2 h-2 overflow-hidden rounded-full ${
             finished ? "bg-black/20" : "bg-[var(--surface-alt)]"
           }`}
         >
@@ -1755,7 +1755,7 @@ function RestTimerBar({
           />
         </div>
 
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-2 grid grid-cols-3 gap-2">
           {finished ? (
             <button
               type="button"
@@ -1859,25 +1859,25 @@ function WeightEditor({
         role="dialog"
         aria-modal="true"
         aria-label={`改 ${editing.exerciseName} 第 ${editing.setIndex + 1} 組重量`}
-        className="w-full max-w-md rounded-t-3xl border-t-4 border-[var(--accent)] bg-[var(--surface)] p-5 pb-safe text-[var(--text)] shadow-2xl sm:rounded-3xl sm:border-2"
+        className="w-full max-w-md rounded-t-3xl border-t-4 border-[var(--accent)] bg-[var(--surface)] p-4 pb-safe text-[var(--text)] shadow-2xl sm:rounded-3xl sm:border-2"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 className="text-2xl leading-tight font-black tracking-tight">
           {editing.exerciseName}
           <span className="ml-2 text-[var(--accent)]">第 {editing.setIndex + 1} 組</span>
         </h2>
-        <p className="mt-1 font-bold text-[var(--dim)]">
+        <p className="mt-0.5 text-sm font-bold text-[var(--dim)]">
           只改呢一組，其他組唔會變。
           {editing.trial ? "試重量，揀個做得順嘅。" : ""}
           {editing.perHand ? "（每邊計）" : ""}
         </p>
 
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2">
           <button
             type="button"
             aria-label="重量減 0.5 kg"
             onClick={() => adjust(-0.5)}
-            className="h-14 w-14 shrink-0 rounded-2xl bg-[var(--surface-alt)] text-3xl leading-none font-extrabold"
+            className="h-12 w-12 shrink-0 rounded-xl bg-[var(--surface-alt)] text-2xl leading-none font-extrabold"
           >
             −
           </button>
@@ -1896,7 +1896,7 @@ function WeightEditor({
               onKeyDown={(event) => {
                 if (event.key === "Enter") save();
               }}
-              className="h-14 w-full rounded-2xl border-2 border-[var(--border)] bg-transparent pr-12 text-center text-2xl font-extrabold text-[var(--text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="h-12 w-full rounded-xl border-2 border-[var(--border)] bg-transparent pr-12 text-center text-xl font-extrabold text-[var(--text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <span
               aria-hidden="true"
@@ -1909,7 +1909,7 @@ function WeightEditor({
             type="button"
             aria-label="重量加 0.5 kg"
             onClick={() => adjust(0.5)}
-            className="h-14 w-14 shrink-0 rounded-2xl bg-[var(--surface-alt)] text-3xl leading-none font-extrabold"
+            className="h-12 w-12 shrink-0 rounded-xl bg-[var(--surface-alt)] text-2xl leading-none font-extrabold"
           >
             +
           </button>
@@ -1923,7 +1923,7 @@ function WeightEditor({
                 type="button"
                 aria-label={`揀 ${quick} kg`}
                 onClick={() => setDraft(String(quick))}
-                className="h-12 flex-1 rounded-xl border-2 border-[var(--border)] px-3 font-extrabold"
+                className="h-11 flex-1 rounded-xl border-2 border-[var(--border)] px-2 text-sm font-extrabold"
               >
                 {quick} kg
               </button>
@@ -1937,7 +1937,7 @@ function WeightEditor({
                 type="button"
                 aria-label={`重量${delta > 0 ? "加" : "減"} ${Math.abs(delta)} kg`}
                 onClick={() => adjust(delta)}
-                className="h-12 rounded-xl bg-[var(--surface-alt)] text-base font-extrabold"
+                className="h-11 rounded-xl bg-[var(--surface-alt)] text-sm font-extrabold"
               >
                 {delta > 0 ? `+${delta}` : delta} kg
               </button>
@@ -1951,11 +1951,11 @@ function WeightEditor({
           </p>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="h-14 rounded-2xl border-2 border-[var(--border)] text-lg font-extrabold"
+            className="h-11 rounded-xl border-2 border-[var(--border)] text-base font-extrabold"
           >
             取消
           </button>
@@ -1963,7 +1963,7 @@ function WeightEditor({
             type="button"
             disabled={saving}
             onClick={save}
-            className="h-14 rounded-2xl bg-[var(--accent)] text-lg font-extrabold text-[var(--on-accent)] disabled:opacity-60"
+            className="h-11 rounded-xl bg-[var(--accent)] text-base font-extrabold text-[var(--on-accent)] disabled:opacity-60"
           >
             {saving ? "儲存緊…" : "儲存重量"}
           </button>
@@ -1974,7 +1974,7 @@ function WeightEditor({
             type="button"
             disabled={saving}
             onClick={() => onSave(null)}
-            className="mt-3 h-12 w-full rounded-2xl font-extrabold text-[var(--dim)] underline underline-offset-4 disabled:opacity-60"
+            className="mt-2 h-11 w-full rounded-xl text-sm font-extrabold text-[var(--dim)] underline underline-offset-4 disabled:opacity-60"
           >
             {editing.defaultWeightKg === null
               ? "清除重量，變返自己揀"
@@ -2041,7 +2041,7 @@ function HistoryStats({ sessions }: { sessions: HistorySession[] }) {
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-2xl bg-[var(--surface-alt)] px-1 py-2.5 text-center"
+          className="rounded-xl bg-[var(--surface-alt)] px-1 py-2 text-center"
         >
           <p className="truncate text-base leading-tight font-black text-[var(--accent)] sm:text-xl">
             {item.value}
@@ -2070,13 +2070,13 @@ function SessionRow({
       aria-expanded={selected}
       aria-label={`睇 ${fullDateLabel(session.date)} ${session.dayName} 詳情，已完成 ${session.setsDone} / ${session.setsTotal} 組`}
       onClick={onSelect}
-      className={`w-full rounded-[var(--radius)] border-2 bg-[var(--surface)] p-4 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform active:scale-[0.99] ${
+      className={`w-full rounded-[var(--radius)] border-2 bg-[var(--surface)] p-3 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform active:scale-[0.99] ${
         selected ? "border-[var(--accent)]" : "border-[var(--border)]"
       }`}
     >
       <span className="flex items-center justify-between gap-2">
         <span className="min-w-0">
-          <span className="block truncate text-xl leading-tight font-black tracking-tight uppercase">
+          <span className="block truncate text-lg leading-tight font-black tracking-tight uppercase">
             {session.dayName}
             <span className="ml-2 text-base font-extrabold text-[var(--dim)] normal-case">
               {fullDateLabel(session.date)}
@@ -2088,7 +2088,7 @@ function SessionRow({
           </span>
         </span>
         <span
-          className={`shrink-0 rounded-xl px-2.5 py-1.5 text-sm font-black ${
+          className={`shrink-0 rounded-lg px-2 py-1 text-xs font-black ${
             session.status === "finished"
               ? "bg-[var(--accent)] text-[var(--on-accent)]"
               : "bg-[var(--trial-bg)] text-[var(--trial)]"
@@ -2112,7 +2112,7 @@ function SessionDetailPanel({
 }) {
   if (loading || !detail) {
     return (
-      <p className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 font-bold text-[var(--dim)]">
+      <p className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3 font-bold text-[var(--dim)]">
         載入緊詳情…
       </p>
     );
@@ -2120,9 +2120,9 @@ function SessionDetailPanel({
   return (
     <section
       aria-label={`${fullDateLabel(detail.date)} ${detail.dayName} 詳情`}
-      className="rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] p-4"
+      className="rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--surface)] p-3"
     >
-      <h3 className="text-xl leading-tight font-black tracking-tight uppercase">
+      <h3 className="text-lg leading-tight font-black tracking-tight uppercase">
         {detail.dayName}
         <span className="ml-2 text-base font-extrabold text-[var(--dim)] normal-case">
           {fullDateLabel(detail.date)} · {detail.status === "finished" ? "已完成" : "未完成"}
@@ -2132,14 +2132,14 @@ function SessionDetailPanel({
         {detail.exercises.map((exercise) => {
           const image = EXERCISE_IMAGES[exercise.key];
           return (
-            <div key={exercise.key} className="py-3">
-              <div className="flex items-center gap-3">
+            <div key={exercise.key} className="py-2">
+              <div className="flex items-center gap-2">
                 {image && (
                   <button
                     type="button"
                     aria-label={`睇 ${exercise.name} 正確姿勢示範片`}
                     onClick={() => onShowVideo(exercise)}
-                    className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[var(--border)] active:scale-95"
+                    className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[var(--border)] active:scale-95"
                   >
                     <img
                       src={image}
@@ -2174,7 +2174,7 @@ function SessionDetailPanel({
                   return (
                     <li
                       key={set.index}
-                      className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 font-bold ${
+                      className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm font-bold ${
                         set.done
                           ? "bg-[var(--accent-soft)]"
                           : "text-[var(--dim)]"
@@ -2248,7 +2248,7 @@ function MonthCalendar({
               <span
                 key={key}
                 aria-hidden="true"
-                className="flex h-11 items-center justify-center rounded-xl font-bold text-[var(--dim)]"
+                className="flex h-10 items-center justify-center rounded-lg text-sm font-bold text-[var(--dim)]"
               >
                 {dayOfMonth}
               </span>
@@ -2262,7 +2262,7 @@ function MonthCalendar({
               aria-pressed={selected}
               aria-label={`睇 ${fullDateLabel(key)} ${session.dayName} 詳情`}
               onClick={() => onSelect(session)}
-              className={`flex h-11 flex-col items-center justify-center rounded-xl leading-none font-black transition-transform active:scale-90 ${
+              className={`flex h-10 flex-col items-center justify-center rounded-lg text-sm leading-none font-black transition-transform active:scale-90 ${
                 session.status === "finished"
                   ? "bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-2 border-[var(--trial)] text-[var(--trial)]"
@@ -2310,16 +2310,16 @@ function HistoryView({ onShowVideo }: { onShowVideo: (exercise: Exercise) => voi
     ) : null;
 
   if (historyQuery.isPending) {
-    return <p className="py-10 text-center text-lg font-bold">載入緊歷史記錄…</p>;
+    return <p className="py-6 text-center text-lg font-bold">載入緊歷史記錄…</p>;
   }
   if (historyQuery.isError || !historyQuery.data) {
     return (
-      <div className="flex flex-col items-center gap-4 py-10">
+      <div className="flex flex-col items-center gap-4 py-6">
         <p className="text-center text-lg font-bold">載入唔到歷史記錄，檢查網絡再試。</p>
         <button
           type="button"
           onClick={() => historyQuery.refetch()}
-          className="h-14 rounded-2xl bg-[var(--accent)] px-8 text-lg font-extrabold text-[var(--on-accent)]"
+          className="h-12 rounded-2xl bg-[var(--accent)] px-8 text-lg font-extrabold text-[var(--on-accent)]"
         >
           再試一次
         </button>
@@ -2345,7 +2345,7 @@ function HistoryView({ onShowVideo }: { onShowVideo: (exercise: Exercise) => voi
             aria-pressed={mode === tab.key}
             aria-label={`用${tab.label}睇歷史記錄`}
             onClick={() => setMode(tab.key)}
-            className={`h-12 rounded-2xl border-2 text-lg font-black transition-transform active:scale-95 ${
+            className={`h-11 rounded-xl border-2 text-base font-black transition-transform active:scale-95 ${
               mode === tab.key
                 ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
@@ -2357,19 +2357,19 @@ function HistoryView({ onShowVideo }: { onShowVideo: (exercise: Exercise) => voi
       </nav>
 
       {sessions.length === 0 ? (
-        <div className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
+        <div className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-center">
           <p className="text-2xl font-black">未有記錄</p>
           <p className="mt-2 font-bold text-[var(--dim)]">
             做完第一課，撳「完成今日訓練」之後，成課會按日期存喺呢度，之後每星期、每個月都翻睇到。
           </p>
         </div>
       ) : mode === "day" ? (
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="mt-3 flex flex-col gap-2">
           <p className="font-bold text-[var(--dim)]">
             共 {sessions.length} 課記錄，撳一課睇每個動作嘅重量同下數。
           </p>
           {sessions.map((session) => (
-            <div key={`${session.date}-${session.dayKey}`} className="flex flex-col gap-3">
+            <div key={`${session.date}-${session.dayKey}`} className="flex flex-col gap-2">
               <SessionRow
                 session={session}
                 selected={isSelected(session)}
@@ -2380,7 +2380,7 @@ function HistoryView({ onShowVideo }: { onShowVideo: (exercise: Exercise) => voi
           ))}
         </div>
       ) : mode === "week" ? (
-        <div className="mt-4 flex flex-col gap-4">
+        <div className="mt-3 flex flex-col gap-2.5">
           {groupSessions(sessions, (s) => weekStartKey(s.date)).map((group) => {
             const monday = parseDateKey(group.key);
             const sunday = addDays(monday, 6);
@@ -2388,9 +2388,9 @@ function HistoryView({ onShowVideo }: { onShowVideo: (exercise: Exercise) => voi
               <section
                 key={group.key}
                 aria-label={`${dateLabel(monday)} 至 ${dateLabel(sunday)} 嗰週總結`}
-                className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+                className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
               >
-                <h3 className="text-xl font-black tracking-tight">
+                <h3 className="text-lg font-black tracking-tight">
                   {dateLabel(monday)} – {dateLabel(sunday)} 嗰週
                 </h3>
                 <div className="mt-3">
@@ -2416,22 +2416,22 @@ function HistoryView({ onShowVideo }: { onShowVideo: (exercise: Exercise) => voi
           })}
         </div>
       ) : (
-        <div className="mt-4 flex flex-col gap-4">
+        <div className="mt-3 flex flex-col gap-2.5">
           {groupSessions(sessions, (s) => s.date.slice(0, 7)).map((group) => {
             const [year = "", month = ""] = group.key.split("-");
             return (
               <section
                 key={group.key}
                 aria-label={`${year}年${Number(month)}月總結`}
-                className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+                className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
               >
-                <h3 className="text-xl font-black tracking-tight">
+                <h3 className="text-lg font-black tracking-tight">
                   {year}年{Number(month)}月
                 </h3>
                 <div className="mt-3">
                   <HistoryStats sessions={group.sessions} />
                 </div>
-                <div className="mt-4">
+                <div className="mt-3">
                   <MonthCalendar
                     monthKey={group.key}
                     sessions={group.sessions}

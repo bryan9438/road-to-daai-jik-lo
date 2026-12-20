@@ -115,12 +115,18 @@ export const acceptedNextWeights = sqliteTable(
   ],
 );
 
-// One food Bryan logged on one local date. amountLabel is free text as he
-// entered it ("200g", "1 碗", "1 serving"); source is manual entry or a
-// photo estimate he reviewed and confirmed (never logged silently).
+// One food Bryan logged on one local date, under one meal of the day
+// (早餐 breakfast / 午餐 lunch / 晚餐 dinner / 小食 snack). amountLabel is
+// free text as he entered it ("200g", "1 碗", "1 serving"); source is
+// manual entry or a photo estimate he reviewed and confirmed (never logged
+// silently). Entries logged before meals existed were assigned by the hour
+// they were created (migration 0006); Bryan can move any entry by editing it.
 export const nutritionEntries = sqliteTable("nutrition_entries", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   entryDate: text("entry_date").notNull(),
+  meal: text("meal", { enum: ["breakfast", "lunch", "dinner", "snack"] })
+    .notNull()
+    .default("snack"),
   name: text("name").notNull(),
   amountLabel: text("amount_label").notNull().default(""),
   kcal: real("kcal").notNull(),
@@ -138,13 +144,46 @@ export const nutritionEntries = sqliteTable("nutrition_entries", {
     .$defaultFn(() => new Date()),
 });
 
-// Bryan's daily nutrition targets (single row, id = 1). Starts at his
-// body-recomposition targets, 2,000 kcal and 110 g protein a day; he can
-// raise them later for bulking.
+// Bryan's current body weight (single row, id = 1), plus a legacy copy of
+// the daily kcal/protein target. The target actually shown comes from the
+// goal phase in effect on the date being viewed (see nutritionPhases) and
+// switches automatically by date; protein is body weight x 2.0 g/kg
+// (60.45 kg -> 121 g) unless overridden for that phase.
 export const nutritionSettings = sqliteTable("nutrition_settings", {
   id: integer("id").primaryKey(),
   kcalTarget: real("kcal_target").notNull().default(2000),
-  proteinTargetG: real("protein_target_g").notNull().default(110),
+  proteinTargetG: real("protein_target_g").notNull().default(121),
+  bodyWeightKg: real("body_weight_kg").notNull().default(60.45),
+  proteinOverride: integer("protein_override").notNull().default(0),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// Bryan's goal phases, shown as a timeline in 飲食: 身體重組 (body
+// recomposition) until 5 Feb 2027 at 2,000 kcal, then 增肌
+// (lean bulk) from 6 Feb 2027 at 2,200 kcal. Protein in both
+// phases is body weight x 2.0 g/kg unless Bryan overrides it per phase.
+// Dates and targets are editable, and the daily target switches to a
+// phase automatically when its dates arrive (Bryan asked for no manual
+// 用呢個目標/confirm step on 20 Dec 2026). targetApplied/promptDismissed
+// are legacy columns from the old confirm flow, kept to avoid a migration
+// and no longer read. The recomp start date defaults to 6 Dec 2026, his
+// body-composition report date, and he can change it. Bulk end date is
+// open-ended until he sets one.
+export const nutritionPhases = sqliteTable("nutrition_phases", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  phaseKey: text("phase_key", { enum: ["recomp", "bulk"] }).notNull().unique(),
+  name: text("name").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  kcalTarget: real("kcal_target").notNull(),
+  proteinTargetG: real("protein_target_g").notNull(),
+  /** 1 when Bryan set this phase's protein by hand instead of weight x 2.0. */
+  proteinOverride: integer("protein_override").notNull().default(0),
+  targetApplied: integer("target_applied").notNull().default(0),
+  promptDismissed: integer("prompt_dismissed").notNull().default(0),
+  sortOrder: integer("sort_order").notNull().default(0),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),

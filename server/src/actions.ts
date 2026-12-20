@@ -951,14 +951,52 @@ const nutritionEntryInput = z.object({
   carbsG: z.number().min(0).max(1000),
   fatG: z.number().min(0).max(1000),
   source: z.enum(["manual", "photo"]),
+  /** Which meal of the day: 早餐 / 午餐 / 晚餐 / 小食. */
+  meal: z.enum(["breakfast", "lunch", "dinner", "snack"]),
 });
 
 const nutritionEntrySchema = nutritionEntryInput.extend({ id: z.number() });
 
+const nutritionPhaseSchema = z.object({
+  key: z.enum(["recomp", "bulk"]),
+  name: z.string(),
+  startDate: z.string(),
+  endDate: z.string().nullable(),
+  kcalTarget: z.number(),
+  proteinTargetG: z.number(),
+  proteinOverride: z.boolean(),
+});
+
 const nutritionResponse = z.object({
   date: z.string(),
-  targets: z.object({ kcal: z.number(), proteinG: z.number() }),
+  targets: z.object({
+    kcal: z.number(),
+    proteinG: z.number(),
+    bodyWeightKg: z.number(),
+    proteinOverride: z.boolean(),
+    /** Goal phase whose target applies on the requested date (auto by date). */
+    phaseKey: z.enum(["recomp", "bulk"]).nullable(),
+    phaseName: z.string().nullable(),
+  }),
+  phases: z.array(nutritionPhaseSchema),
   entries: z.array(nutritionEntrySchema),
+  /**
+   * Bryan's recent/frequent foods across the whole log (grouped by name,
+   * most-logged first, then most recent), so food search can offer them
+   * first like MyFitnessPal. Macros/amount are from the latest logging.
+   */
+  recentFoods: z.array(
+    z.object({
+      name: z.string(),
+      amountLabel: z.string(),
+      kcal: z.number(),
+      proteinG: z.number(),
+      carbsG: z.number(),
+      fatG: z.number(),
+      count: z.number(),
+      lastDate: z.string(),
+    }),
+  ),
   /** Per-day totals across the whole log, newest first. */
   days: z.array(
     z.object({
@@ -986,6 +1024,7 @@ function toNutritionEntry(
     carbsG: row.carbsG,
     fatG: row.fatG,
     source: row.source,
+    meal: row.meal,
   };
 }
 
@@ -1003,9 +1042,47 @@ const scanResponse = z.object({
     )
     .max(30),
   note: z.string(),
+  /**
+   * When Bryan gave a note/instruction (e.g. 只食咗 3 隻雞翼而且去咗皮),
+   * one or two short Cantonese sentences saying exactly what was changed
+   * because of it (items excluded, portion counted, skin/sauce removed,
+   * shared fraction applied). Empty string when no note was given.
+   */
+  appliedNote: z.string(),
 });
 
 type ScanResponse = z.infer<typeof scanResponse>;
+
+/** Bryan's protein rule: body weight x 2.0 g/kg, rounded to whole grams. */
+function proteinForWeight(bodyWeightKg: number): number {
+  return Math.round(bodyWeightKg * 2.0);
+}
+
+const DEFAULT_BODY_WEIGHT_KG = 60.45;
+
+type NutritionPhaseRow = typeof schema.nutritionPhases.$inferSelect;
+
+/**
+ * The goal phase in effect on a local date. The daily target switches
+ * automatically by date (身體重組 through its end date, 增肌 from its start
+ * date) with no manual apply step. If edited dates leave a gap, the most
+ * recent phase that has started stays in effect; before the first phase
+ * starts, the earliest phase applies.
+ */
+function activePhaseForDate(
+  phases: NutritionPhaseRow[],
+  date: string,
+): NutritionPhaseRow | null {
+  const sorted = [...phases].sort((a, b) => a.sortOrder - b.sortOrder);
+  const covering = sorted.filter(
+    (phase) =>
+      phase.startDate <= date && (phase.endDate === null || date <= phase.endDate),
+  );
+  const latestCovering = covering[covering.length - 1];
+  if (latestCovering) return latestCovering;
+  const started = sorted.filter((phase) => phase.startDate <= date);
+  return started[started.length - 1] ?? sorted[0] ?? null;
+}
 
 export const Actions = {
   getState: defineAction({
@@ -1521,13 +1598,14 @@ export const Actions = {
 
   getNutrition: defineAction({
     description:
-      "Returns Bryan's food entries for one local date, his daily kcal/protein targets (default 2,000 kcal and 110 g protein), and per-day nutrition totals for his whole history so the UI can show day/week/month averages.",
+      "Returns Bryan's food entries for one local date (each tagged breakfast, lunch, dinner or snack), the daily kcal/protein target in effect on that date (chosen automatically from his goal phases by date: 身體重組 recomp through 5 Feb 2027, then 增肌 lean bulk from 6 Feb 2027, with no manual apply step; protein defaults to body weight x 2.0 g/kg), his goal phases, his recent/frequent foods for MyFitnessPal-style search suggestions, and per-day nutrition totals for his whole history so the UI can show day/week/month averages.",
     request: z.object({ date: dateSchema }),
     response: nutritionResponse,
     async handler(ctx, args): Promise<NutritionResponse> {
       const db = ctx.db<typeof schema>();
       const all = await db.select().from(schema.nutritionEntries);
       const settings = await db.select().from(schema.nutritionSettings);
+      const phaseRows = await db.select().from(schema.nutritionPhases);
       const byDay = new Map<string, NutritionResponse["days"][number]>();
       for (const row of all) {
         const day = byDay.get(row.entryDate) ?? {
@@ -1545,16 +1623,69 @@ export const Actions = {
         day.entryCount += 1;
         byDay.set(row.entryDate, day);
       }
+      const bodyWeightKg = settings[0]?.bodyWeightKg ?? DEFAULT_BODY_WEIGHT_KG;
+      const activePhase = activePhaseForDate(phaseRows, args.date);
       return {
         date: args.date,
-        targets: {
-          kcal: settings[0]?.kcalTarget ?? 2000,
-          proteinG: settings[0]?.proteinTargetG ?? 110,
-        },
+        targets: activePhase
+          ? {
+              kcal: activePhase.kcalTarget,
+              proteinG:
+                activePhase.proteinOverride === 1
+                  ? activePhase.proteinTargetG
+                  : proteinForWeight(bodyWeightKg),
+              bodyWeightKg,
+              proteinOverride: activePhase.proteinOverride === 1,
+              phaseKey: activePhase.phaseKey,
+              phaseName: activePhase.name,
+            }
+          : {
+              kcal: settings[0]?.kcalTarget ?? 2000,
+              proteinG:
+                settings[0]?.proteinTargetG ?? proteinForWeight(DEFAULT_BODY_WEIGHT_KG),
+              bodyWeightKg,
+              proteinOverride: (settings[0]?.proteinOverride ?? 0) === 1,
+              phaseKey: null,
+              phaseName: null,
+            },
+        phases: phaseRows
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((row) => ({
+            key: row.phaseKey,
+            name: row.name,
+            startDate: row.startDate,
+            endDate: row.endDate,
+            kcalTarget: row.kcalTarget,
+            proteinTargetG: row.proteinTargetG,
+            proteinOverride: row.proteinOverride === 1,
+          })),
         entries: all
           .filter((row) => row.entryDate === args.date)
           .sort((a, b) => a.id - b.id)
           .map(toNutritionEntry),
+        recentFoods: (() => {
+          const byName = new Map<string, NutritionResponse["recentFoods"][number]>();
+          for (const row of [...all].sort((a, b) => a.id - b.id)) {
+            const key = row.name.trim().toLowerCase();
+            const existing = byName.get(key);
+            byName.set(key, {
+              name: row.name,
+              amountLabel: row.amountLabel,
+              kcal: row.kcal,
+              proteinG: row.proteinG,
+              carbsG: row.carbsG,
+              fatG: row.fatG,
+              count: (existing?.count ?? 0) + 1,
+              lastDate: row.entryDate,
+            });
+          }
+          return [...byName.values()]
+            .sort(
+              (a, b) =>
+                b.count - a.count || b.lastDate.localeCompare(a.lastDate),
+            )
+            .slice(0, 24);
+        })(),
         days: [...byDay.values()].sort((a, b) => b.date.localeCompare(a.date)),
       };
     },
@@ -1562,7 +1693,7 @@ export const Actions = {
 
   addNutritionEntries: defineAction({
     description:
-      "Adds one or more food entries to Bryan's log for a local date, either typed in manually or photo-scan estimates he has reviewed, adjusted and confirmed.",
+      "Adds one or more food entries to Bryan's log for a local date under a meal (breakfast, lunch, dinner or snack), either typed in manually or photo-scan estimates he has reviewed, adjusted and confirmed.",
     request: z.object({
       date: dateSchema,
       entries: z.array(nutritionEntryInput).min(1).max(30),
@@ -1580,6 +1711,7 @@ export const Actions = {
           carbsG: entry.carbsG,
           fatG: entry.fatG,
           source: entry.source,
+          meal: entry.meal,
           createdAt: new Date(),
           updatedAt: new Date(),
         });
@@ -1591,7 +1723,7 @@ export const Actions = {
 
   updateNutritionEntry: defineAction({
     description:
-      "Edits one food entry in Bryan's nutrition log (name, amount, kcal, protein, carbs, fat).",
+      "Edits one food entry in Bryan's nutrition log (name, amount, kcal, protein, carbs, fat, and which meal it belongs to: breakfast, lunch, dinner or snack).",
     request: z.object({
       id: z.number().int().min(1),
       entry: nutritionEntryInput,
@@ -1608,6 +1740,7 @@ export const Actions = {
           proteinG: args.entry.proteinG,
           carbsG: args.entry.carbsG,
           fatG: args.entry.fatG,
+          meal: args.entry.meal,
           updatedAt: new Date(),
         })
         .where(eq(schema.nutritionEntries.id, args.id));
@@ -1632,30 +1765,106 @@ export const Actions = {
 
   setNutritionTargets: defineAction({
     description:
-      "Saves Bryan's daily nutrition targets (kcal and protein grams), e.g. raising them later for bulking.",
+      "Saves Bryan's body weight and the kcal/protein target of the goal phase in effect on the given date (the target switches automatically by date, so this edits that phase, e.g. 身體重組 before 6 Feb 2027 and 增肌 from then on). Protein is body weight x 2.0 g/kg unless proteinOverride is true, in which case the given proteinG is kept for that phase; updating body weight also recalculates protein for every goal phase that is not manually overridden.",
     request: z.object({
+      date: dateSchema,
       kcal: z.number().min(500).max(10000),
       proteinG: z.number().min(10).max(500),
+      bodyWeightKg: z.number().min(30).max(250),
+      proteinOverride: z.boolean(),
     }),
     response: okResponse,
     async handler(ctx, args): Promise<OkResponse> {
       const db = ctx.db<typeof schema>();
+      const proteinG = args.proteinOverride
+        ? args.proteinG
+        : proteinForWeight(args.bodyWeightKg);
       await db
         .insert(schema.nutritionSettings)
         .values({
           id: 1,
           kcalTarget: args.kcal,
-          proteinTargetG: args.proteinG,
+          proteinTargetG: proteinG,
+          bodyWeightKg: args.bodyWeightKg,
+          proteinOverride: args.proteinOverride ? 1 : 0,
           updatedAt: new Date(),
         })
         .onConflictDoUpdate({
           target: [schema.nutritionSettings.id],
           set: {
             kcalTarget: args.kcal,
-            proteinTargetG: args.proteinG,
+            proteinTargetG: proteinG,
+            bodyWeightKg: args.bodyWeightKg,
+            proteinOverride: args.proteinOverride ? 1 : 0,
             updatedAt: new Date(),
           },
         });
+      // The kcal/protein edited here belong to the phase in effect on the
+      // given date; the other phase keeps its own target for when its
+      // dates arrive and the switch happens automatically.
+      const phases = await db.select().from(schema.nutritionPhases);
+      const activePhase = activePhaseForDate(phases, args.date);
+      if (activePhase) {
+        await db
+          .update(schema.nutritionPhases)
+          .set({
+            kcalTarget: args.kcal,
+            proteinTargetG: proteinG,
+            proteinOverride: args.proteinOverride ? 1 : 0,
+            updatedAt: new Date(),
+          })
+          .where(eq(schema.nutritionPhases.id, activePhase.id));
+      }
+      // Keep non-overridden phase protein in step with the new body weight.
+      for (const phase of phases) {
+        if (activePhase && phase.id === activePhase.id) continue;
+        if (phase.proteinOverride === 0) {
+          await db
+            .update(schema.nutritionPhases)
+            .set({
+              proteinTargetG: proteinForWeight(args.bodyWeightKg),
+              updatedAt: new Date(),
+            })
+            .where(eq(schema.nutritionPhases.id, phase.id));
+        }
+      }
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  updateNutritionPhase: defineAction({
+    description:
+      "Edits one goal phase (身體重組 recomp or 增肌 bulk): start/end dates (end can be null for open-ended), kcal target, and protein target, which follows body weight x 2.0 g/kg unless proteinOverride is true. The phase's target becomes the daily target automatically on its dates; there is no manual apply step.",
+    request: z.object({
+      key: z.enum(["recomp", "bulk"]),
+      startDate: dateSchema,
+      endDate: dateSchema.nullable(),
+      kcal: z.number().min(500).max(10000),
+      proteinG: z.number().min(10).max(500),
+      proteinOverride: z.boolean(),
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<OkResponse> {
+      if (args.endDate !== null && args.endDate < args.startDate) {
+        throw new Error("結束日期唔可以早過開始日期，改返啱先儲存。");
+      }
+      const db = ctx.db<typeof schema>();
+      const settings = await db.select().from(schema.nutritionSettings);
+      const bodyWeightKg = settings[0]?.bodyWeightKg ?? DEFAULT_BODY_WEIGHT_KG;
+      await db
+        .update(schema.nutritionPhases)
+        .set({
+          startDate: args.startDate,
+          endDate: args.endDate,
+          kcalTarget: args.kcal,
+          proteinTargetG: args.proteinOverride
+            ? args.proteinG
+            : proteinForWeight(bodyWeightKg),
+          proteinOverride: args.proteinOverride ? 1 : 0,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.nutritionPhases.phaseKey, args.key));
       ctx.invalidateQueries();
       return { ok: true };
     },
@@ -1663,16 +1872,19 @@ export const Actions = {
 
   scanFoodPhoto: defineAction({
     description:
-      "Looks at a food photo Bryan uploaded and returns an estimate of each food, its portion in grams and kcal/protein/carbs/fat, for him to adjust and confirm before anything is logged. Nothing is saved by this action.",
+      "Looks at a food photo Bryan uploaded and returns an estimate of each food, its portion in grams and kcal/protein/carbs/fat, for him to adjust and confirm before anything is logged. An optional note/instruction from Bryan (e.g. 只食咗 3 隻雞翼而且去咗皮, shared with others, sauce not eaten) is applied on top of the picture analysis, and appliedNote explains what it changed. Nothing is saved by this action.",
     request: z.object({
       dataBase64: z.string().min(1).max(15_000_000),
       mimeType: z.string().min(1),
+      /** Bryan's own note about what he actually ate; may be empty. */
+      note: z.string().max(600).optional(),
     }),
     response: scanResponse,
     async handler(ctx, args): Promise<ScanResponse> {
       if (args.mimeType !== "image/jpeg" && args.mimeType !== "image/png") {
         throw new Error("呢張相格式唔支援，試下用 JPG 或者 PNG。");
       }
+      const userNote = args.note?.trim() ?? "";
       const result = await ctx.inference.complete(
         [
           "You are estimating nutrition from a photo of food for a personal food log.",
@@ -1680,6 +1892,20 @@ export const Actions = {
           "Use typical nutrition values for the food as prepared (including visible oil, sauce, skin, breading). Be realistic rather than optimistic; if a portion is uncertain, pick the middle of the plausible range.",
           "Name each item in Traditional Chinese (Cantonese-friendly wording), short and clear, e.g. 白飯, 煎雞胸, 炒蛋, 西蘭花. If the photo shows packaged food with a readable label, use the label values for the visible amount.",
           "In note, write one short sentence in Cantonese (Traditional Chinese) about the main uncertainty, e.g.份量同油量係估算. If the photo does not show food, return an empty items list and say so in note.",
+          ...(userNote
+            ? [
+                `IMPORTANT — the person who ate this food added this note/instruction, in their own words: 「${userNote}」`,
+                "Apply that note ON TOP of the picture analysis; the note overrides what the photo alone suggests. Concretely:",
+                "- Count ONLY the portion they actually ate. If the photo shows a whole table/shared dishes and the note says they ate only some items or a number of pieces (e.g. 3 chicken wings), return only those items/pieces and exclude everything else on the table.",
+                "- If they removed the skin, estimate skinless values (less fat/kcal, portion weight without skin). If boneless or they did not eat the bone, use edible meat weight only.",
+                "- If they did not eat the sauce/gravy/oil, exclude or sharply reduce it.",
+                "- If the food was shared, apply the stated fraction (e.g. 同人分一半 = half of each shared item); if sharing is mentioned without a fraction, assume half and say so.",
+                "- If the note gives an amount (pieces, bowls, grams, fraction), use that amount even if the photo shows more.",
+                "In appliedNote, write one or two short sentences in Cantonese (Traditional Chinese) stating exactly what you changed because of the note, e.g. 跟你備註：成枱只計 3 隻雞翼，去皮後以去皮雞翼計，其他食物冇計入。If part of the note could not be applied or was ambiguous, say that too.",
+              ]
+            : [
+                "No note was given: return an empty string for appliedNote.",
+              ]),
         ].join("\n"),
         {
           schema: scanResponse,

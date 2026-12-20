@@ -1,25 +1,28 @@
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
 
+/* Compact type scale (20 Dec 2026): Bryan found everything too big and had
+   to scroll a lot, so every step is a notch smaller with tighter leading.
+   Tap targets (tick boxes, main buttons) stay large in the components. */
 @theme {
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-sm: 14px;
-  --text-sm--line-height: 20px;
-  --text-base: 16px;
-  --text-base--line-height: 24px;
-  --text-lg: 18px;
-  --text-lg--line-height: 28px;
-  --text-xl: 20px;
-  --text-xl--line-height: 28px;
-  --text-2xl: 24px;
-  --text-2xl--line-height: 32px;
-  --text-3xl: 30px;
-  --text-3xl--line-height: 36px;
-  --text-4xl: 36px;
-  --text-4xl--line-height: 40px;
-  --text-5xl: 48px;
-  --text-5xl--line-height: 52px;
+  --text-xs: 11px;
+  --text-xs--line-height: 14px;
+  --text-sm: 13px;
+  --text-sm--line-height: 17px;
+  --text-base: 15px;
+  --text-base--line-height: 21px;
+  --text-lg: 16px;
+  --text-lg--line-height: 22px;
+  --text-xl: 18px;
+  --text-xl--line-height: 24px;
+  --text-2xl: 21px;
+  --text-2xl--line-height: 27px;
+  --text-3xl: 26px;
+  --text-3xl--line-height: 32px;
+  --text-4xl: 32px;
+  --text-4xl--line-height: 36px;
+  --text-5xl: 42px;
+  --text-5xl--line-height: 44px;
 }
 
 /* Bold dark sporty theme, as Bryan asked: near-black background, volt-lime
@@ -40,7 +43,7 @@
   --trial: #ffb020;
   --trial-bg: rgba(255, 176, 32, 0.16);
   --danger: #ff6b6b;
-  --radius: 20px;
+  --radius: 16px;
   --space-surface: var(--surface);
   --space-surface-alt: var(--surface-alt);
   --space-muted: var(--dim);

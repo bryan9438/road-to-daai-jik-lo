@@ -11,9 +11,20 @@ Bryan's personal gym workout tick-box app, built as a Muse web artifact
 - Exercise pictures with one-tap in-app demo videos and Cantonese form cues
 - Dated workout history browsable by day, week and month — a new week
   starts fresh without deleting past sessions
-- Nutrition tracking (kcal, protein, carbs, fat) against daily targets,
-  with camera-or-upload food-photo scanning that is reviewed and confirmed
-  before logging
+- Nutrition tracking (kcal, protein, carbs, fat) split into
+  早餐 / 午餐 / 晚餐 / 小食 (breakfast / lunch / dinner / snack), each meal
+  with its own subtotal, against daily targets
+- Goal phases （身體重組 body recomposition, then 增肌 lean bulk) with
+  editable dates and targets; the daily target switches automatically when
+  a phase begins, and the protein target is body weight x 2.0 g/kg unless
+  overridden
+- MyFitnessPal-style food search with live suggestions (recent/frequent
+  foods first, then a built-in database in `client/src/foodDatabase.ts`),
+  serving/gram adjustment and ingredients where known
+- Camera-or-upload food-photo scanning with quick chips and a free-text
+  note (e.g. only ate part of the table, skin removed) applied on top of
+  the picture analysis; every estimate is reviewed and confirmed before
+  logging
 - Progressive-overload next-weight suggestions based on reps achieved and
   a 太輕 / 啱啱好 / 太重 (too light / just right / too heavy) rating
 
