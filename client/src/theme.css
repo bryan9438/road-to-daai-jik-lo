@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/* Bold dark sporty theme, as Bryan asked: near-black background, volt-lime
+   accent, high contrast so it stays readable under gym lights. Dark in both
+   system modes on purpose. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0e13;
+  --surface: #151d27;
+  --surface-alt: #212d3d;
+  --text: #f4f8fc;
+  --dim: #a7b8ca;
+  --border: #2c3b4f;
+  --accent: #b8f53d;
+  --accent-strong: #8fe000;
+  --accent-soft: rgba(184, 245, 61, 0.13);
+  --on-accent: #131a05;
+  --trial: #ffb020;
+  --trial-bg: rgba(255, 176, 32, 0.16);
+  --danger: #ff6b6b;
+  --radius: 20px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body {
+  font-family:
+    system-ui, -apple-system, "Segoe UI", "PingFang HK", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.016) 0 2px,
+      transparent 2px 14px
+    ),
+    var(--bg);
+}
+
+/* Satisfying pop when the whole workout is finished. */
+@keyframes completion-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.completion-pop {
+  animation: completion-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completion-pop {
+    animation: none;
+  }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
